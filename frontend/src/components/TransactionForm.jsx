@@ -10,6 +10,7 @@ const TransactionForm = ({ onSubmit, loading }) => {
     C13: "",
     C14: "",
     TransactionDT: "86400",
+    seuil: "0.69",
   });
 
   const handleChange = (e) => {
@@ -121,6 +122,31 @@ const TransactionForm = ({ onSubmit, loading }) => {
             <option value="64800">18h — soir</option>
             <option value="86400">Minuit</option>
           </select>
+        </div>
+      </div>
+
+      {/* Slider seuil — pleine largeur en dehors de la grille */}
+      <div style={{ ...styles.field, marginBottom: "20px" }}>
+        <label style={styles.label}>
+          Seuil de décision : {(parseFloat(form.seuil) * 100).toFixed(0)}%
+        </label>
+        <input
+          style={{ ...styles.input, padding: "4px 12px" }}
+          type="range"
+          name="seuil"
+          min="0.1"
+          max="0.99"
+          step="0.01"
+          value={form.seuil}
+          onChange={handleChange}
+        />
+        <div style={{ display: "flex", justifyContent: "space-between" }}>
+          <span style={{ color: "#a6e3a1", fontSize: "11px" }}>
+            10% — Détecter max
+          </span>
+          <span style={{ color: "#f38ba8", fontSize: "11px" }}>
+            99% — Très strict
+          </span>
         </div>
       </div>
 
