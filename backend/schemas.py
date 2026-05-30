@@ -2,7 +2,6 @@ from pydantic import BaseModel
 from typing import Optional
 
 class TransactionInput(BaseModel):
-    """Données d'entrée pour une transaction à analyser."""
     TransactionAmt: float
     ProductCD: str
     card1: Optional[float] = None
@@ -16,10 +15,8 @@ class TransactionInput(BaseModel):
     C2: Optional[float] = None
     C13: Optional[float] = None
     C14: Optional[float] = None
-    D1: Optional[float] = None
-    D2: Optional[float] = None
-    D11: Optional[float] = None
-    TransactionDT: Optional[int] = 86400  # valeur par défaut
+    TransactionDT: Optional[int] = 86400
+    seuil: Optional[float] = None  # ← seuil personnalisable
 
     class Config:
         json_schema_extra = {
@@ -30,14 +27,13 @@ class TransactionInput(BaseModel):
                 "card2": 111.0,
                 "C1": 1.0,
                 "C13": 1.0,
-                "C14": 1.0,
-                "TransactionDT": 86400
+                "TransactionDT": 86400,
+                "seuil": 0.5
             }
         }
 
 
 class PredictionOutput(BaseModel):
-    """Résultat de la prédiction."""
     transaction_id: str
     probabilite_fraude: float
     est_fraude: bool
