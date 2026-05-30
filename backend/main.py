@@ -92,8 +92,11 @@ def predict(transaction: TransactionInput):
         X = prepare_features(transaction)
 
         # Prédiction
-        proba    = float(model.predict_proba(X)[0][1])
-        est_fraude = proba >= threshold
+        proba = float(model.predict_proba(X)[0][1])
+
+        # Utiliser le seuil personnalisé ou le seuil optimal par défaut
+        seuil_actif = transaction.seuil if transaction.seuil is not None else float(threshold)
+        est_fraude  = proba >= seuil_actif
 
         # SHAP — top 5 features
         shap_vals = explainer.shap_values(X)[0]
@@ -113,7 +116,7 @@ def predict(transaction: TransactionInput):
             est_fraude         = est_fraude,
             niveau_risque      = get_niveau_risque(proba),
             top_features       = top_features,
-            seuil_utilise      = float(threshold)
+            seuil_utilise      = round(seuil_actif, 4)
         )
 
     except Exception as e:
