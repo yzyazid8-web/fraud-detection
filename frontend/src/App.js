@@ -3,6 +3,7 @@ import axios from "axios";
 import TransactionForm from "./components/TransactionForm";
 import RiskResult from "./components/RiskResult";
 import ShapFeatures from "./components/ShapFeatures";
+import TransactionHistory from "./components/TransactionHistory";
 
 const API_URL = "http://localhost:8000";
 
@@ -38,8 +39,9 @@ function App() {
         </p>
         <div style={styles.badges}>
           <span style={styles.badge}>XGBoost</span>
-          <span style={styles.badge}>AUC-PR 0.51</span>
+          <span style={styles.badge}>AUC-PR 0.52</span>
           <span style={styles.badge}>SHAP Explainability</span>
+          <span style={styles.badge}>350 features</span>
         </div>
       </div>
 
@@ -68,6 +70,8 @@ function App() {
             </p>
           </div>
         )}
+
+        <TransactionHistory />
       </div>
     </div>
   );
