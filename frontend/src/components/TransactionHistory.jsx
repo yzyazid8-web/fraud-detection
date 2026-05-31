@@ -1,18 +1,18 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from "react";
 import axios from "axios";
 
 const API_URL = "http://localhost:8000";
 
 const RISK_COLORS = {
-  FAIBLE:   "#a6e3a1",
-  MODÉRÉ:  "#f9e2af",
-  ÉLEVÉ:   "#fab387",
-  CRITIQUE: "#f38ba8",
+  "FAIBLE":   "#a6e3a1",
+  "MODERE":   "#f9e2af",
+  "ELEVE":    "#fab387",
+  "CRITIQUE": "#f38ba8",
 };
 
-const TransactionHistory = () => {
-  const [history, setHistory]   = useState([]);
-  const [loading, setLoading]   = useState(false);
+const TransactionHistory = forwardRef(function TransactionHistory(props, ref) {
+  const [history, setHistory] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   const fetchHistory = async () => {
     setLoading(true);
@@ -26,14 +26,18 @@ const TransactionHistory = () => {
     }
   };
 
-  const clearHistory = async () => {
-    await axios.delete(`${API_URL}/history`);
-    setHistory([]);
-  };
+  useImperativeHandle(ref, () => ({
+    refresh: fetchHistory
+  }));
 
   useEffect(() => {
     fetchHistory();
   }, []);
+
+  const clearHistory = async () => {
+    await axios.delete(`${API_URL}/history`);
+    setHistory([]);
+  };
 
   if (history.length === 0 && !loading) return null;
 
@@ -76,9 +80,12 @@ const TransactionHistory = () => {
                   </td>
                   <td style={styles.td}>
                     <span style={{
-                      ...styles.badge,
-                      background: RISK_COLORS[row.niveau_risque] + "33",
-                      color: RISK_COLORS[row.niveau_risque],
+                      padding: "2px 8px",
+                      borderRadius: "20px",
+                      fontSize: "11px",
+                      fontWeight: "500",
+                      background: "#313244",
+                      color: RISK_COLORS[row.niveau_risque] || "#a6adc8",
                     }}>
                       {row.niveau_risque}
                     </span>
@@ -100,7 +107,7 @@ const TransactionHistory = () => {
       )}
     </div>
   );
-};
+});
 
 const styles = {
   container: {
@@ -115,11 +122,7 @@ const styles = {
     alignItems: "center",
     marginBottom: "16px",
   },
-  title: {
-    color: "#cdd6f4",
-    fontSize: "16px",
-    margin: 0,
-  },
+  title: { color: "#cdd6f4", fontSize: "16px", margin: 0 },
   actions: { display: "flex", gap: "8px" },
   btnRefresh: {
     background: "#313244",
@@ -154,16 +157,7 @@ const styles = {
     fontWeight: "500",
   },
   tr: { borderBottom: "1px solid #313244" },
-  td: {
-    color: "#cdd6f4",
-    padding: "10px 12px",
-  },
-  badge: {
-    padding: "2px 8px",
-    borderRadius: "20px",
-    fontSize: "11px",
-    fontWeight: "500",
-  },
+  td: { color: "#cdd6f4", padding: "10px 12px" },
 };
 
 export default TransactionHistory;

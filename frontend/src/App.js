@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import axios from "axios";
 import TransactionForm from "./components/TransactionForm";
 import RiskResult from "./components/RiskResult";
 import ShapFeatures from "./components/ShapFeatures";
 import TransactionHistory from "./components/TransactionHistory";
+import BatchUpload from "./components/BatchUpload";
 
 const API_URL = "http://localhost:8000";
 
@@ -11,6 +12,7 @@ function App() {
   const [result,  setResult]  = useState(null);
   const [loading, setLoading] = useState(false);
   const [error,   setError]   = useState(null);
+  const historyRef = useRef(null);
 
   const handleSubmit = async (payload) => {
     setLoading(true);
@@ -20,6 +22,9 @@ function App() {
     try {
       const response = await axios.post(`${API_URL}/predict`, payload);
       setResult(response.data);
+      if (historyRef.current) {
+        historyRef.current.refresh();
+      }
     } catch (err) {
       setError(
         err.response?.data?.detail || "Erreur de connexion à l'API"
@@ -31,7 +36,6 @@ function App() {
 
   return (
     <div style={styles.app}>
-      {/* Header */}
       <div style={styles.header}>
         <h1 style={styles.headerTitle}>🛡️ Fraud Detection System</h1>
         <p style={styles.headerSub}>
@@ -45,14 +49,11 @@ function App() {
         </div>
       </div>
 
-      {/* Contenu */}
       <div style={styles.content}>
         <TransactionForm onSubmit={handleSubmit} loading={loading} />
 
         {error && (
-          <div style={styles.error}>
-            ⚠️ {error}
-          </div>
+          <div style={styles.error}>⚠️ {error}</div>
         )}
 
         {result && (
@@ -71,7 +72,8 @@ function App() {
           </div>
         )}
 
-        <TransactionHistory />
+        <TransactionHistory ref={historyRef} />
+        <BatchUpload />
       </div>
     </div>
   );
@@ -89,17 +91,9 @@ const styles = {
     padding: "24px 32px",
     marginBottom: "32px",
   },
-  headerTitle: {
-    color: "#cdd6f4",
-    fontSize: "24px",
-    margin: "0 0 6px",
-  },
-  headerSub: {
-    color: "#a6adc8",
-    fontSize: "14px",
-    margin: "0 0 12px",
-  },
-  badges: { display: "flex", gap: "8px" },
+  headerTitle: { color: "#cdd6f4", fontSize: "24px", margin: "0 0 6px" },
+  headerSub:   { color: "#a6adc8", fontSize: "14px", margin: "0 0 12px" },
+  badges:      { display: "flex", gap: "8px" },
   badge: {
     background: "#313244",
     color: "#cba6f7",

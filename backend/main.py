@@ -1,5 +1,8 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
+import io
+import csv
 import joblib
 import numpy as np
 import pandas as pd
@@ -185,3 +188,56 @@ def clear_history():
     conn.commit()
     conn.close()
     return {"message": "Historique effacé"}
+
+@app.post("/predict/batch")
+async def predict_batch(file: UploadFile = File(...)):
+    """
+    Analyse un fichier CSV de transactions en masse.
+    Retourne un CSV enrichi avec les scores de fraude.
+    """
+    try:
+        # Lire le CSV uploadé
+        contents = await file.read()
+        df_input = pd.read_csv(io.StringIO(contents.decode("utf-8")))
+
+        print(f"Batch reçu : {len(df_input)} transactions")
+
+        results = []
+        for _, row in df_input.iterrows():
+            # Construire un TransactionInput depuis la ligne
+            transaction = TransactionInput(
+                TransactionAmt = float(row.get("TransactionAmt", 100)),
+                ProductCD      = str(row.get("ProductCD", "W")),
+                card1          = float(row["card1"]) if "card1" in row and pd.notna(row["card1"]) else None,
+                card2          = float(row["card2"]) if "card2" in row and pd.notna(row["card2"]) else None,
+                C1             = float(row["C1"]) if "C1" in row and pd.notna(row["C1"]) else None,
+                C13            = float(row["C13"]) if "C13" in row and pd.notna(row["C13"]) else None,
+                TransactionDT  = int(row["TransactionDT"]) if "TransactionDT" in row and pd.notna(row["TransactionDT"]) else 86400,
+            )
+
+            X     = prepare_features(transaction)
+            proba = float(model.predict_proba(X)[0][1])
+            seuil = float(threshold)
+
+            results.append({
+                **row.to_dict(),
+                "probabilite_fraude": round(proba, 4),
+                "est_fraude":         int(proba >= seuil),
+                "niveau_risque":      get_niveau_risque(proba),
+                "seuil_utilise":      round(seuil, 4),
+            })
+
+        # Retourner un CSV
+        df_output = pd.DataFrame(results)
+        output    = io.StringIO()
+        df_output.to_csv(output, index=False)
+        output.seek(0)
+
+        return StreamingResponse(
+            io.BytesIO(output.getvalue().encode()),
+            media_type="text/csv",
+            headers={"Content-Disposition": "attachment; filename=predictions.csv"}
+        )
+
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
