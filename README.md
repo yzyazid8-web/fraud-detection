@@ -1,167 +1,91 @@
-# 🛡️ Fraud Detection System — IEEE-CIS Dataset
+# 🛡️ FraudGuard — Détection de fraude bancaire
 
-Système de détection de fraude en temps réel basé sur le dataset IEEE-CIS de Vesta Corporation. Pipeline complet de la collecte des données jusqu'au déploiement avec une interface React et une API FastAPI.
+**Un système complet qui analyse des transactions bancaires, attribue un score de risque de fraude et explique chaque décision — du modèle de machine learning jusqu'à l'interface web.**
+
+Basé sur des **données réelles** (dataset IEEE-CIS de Vesta Corporation, 590 540 transactions).
+
+---
+
+## 🎯 En bref
+
+La fraude par carte bancaire coûte des milliards chaque année, mais elle est **rare** (3,5 % des transactions ici) et **noyée** dans la masse des paiements légitimes. FraudGuard répond à ce problème :
+
+- 🔍 **Il détecte** les transactions suspectes en temps réel et leur donne une probabilité de fraude.
+- 🧠 **Il explique** chaque décision : pourquoi telle transaction est jugée risquée (technologie SHAP).
+- 📂 **Il traite en masse** : analyse d'un fichier de milliers de transactions en un clic.
+- 🖥️ **Il est utilisable** : une interface web simple, pas seulement un notebook.
+
+Le modèle atteint un **ROC-AUC de 0,90** : sur deux transactions tirées au hasard (une fraude, une légitime), il classe correctement la plus risquée **9 fois sur 10**.
+
+## 🖼️ Aperçu
+
+| Analyse d'une transaction | Analyse par lot (CSV) |
+|---|---|
+| ![Analyse](docs/img/apercu-analyse.png) | ![Batch](docs/img/apercu-batch.png) |
+
+## 💡 Ce que ce projet démontre
+
+- **Data science de bout en bout** : collecte → analyse → feature engineering → modélisation → évaluation.
+- **Rigueur méthodologique** : validation temporelle, *zéro fuite de données*, métriques honnêtes et défendables.
+- **Développement full-stack** : API REST (FastAPI) + interface React.
+- **Réflexe production** : la même logique de calcul des features est partagée entre l'entraînement et le service, garantissant que *le modèle en production se comporte exactement comme à l'entraînement*.
 
 ---
 
 ## 📊 Résultats
 
-| Métrique | Baseline | v1.0 | v2.0 |
-|---|---|---|---|
-| **AUC-PR** | 0.034 | 0.510 | **0.528** |
-| **ROC-AUC** | 0.500 | 0.898 | **0.899** |
-| **Recall** | 0.000 | 0.610 | **0.583** |
-| **Precision** | 0.000 | 0.212 | **0.378** |
-| **F1-Score** | 0.000 | 0.446 | **0.458** |
+Mesurés sur la **période la plus récente** des données, jamais vue par le modèle (split chronologique honnête) :
 
-> Le modèle  détecte **58% des fraudes** avec une précision de **38%** — sur 100 alertes levées, 38 sont de vraies fraudes (vs 21 en v1.0).
-
----
-
-## 🏗️ Architecture
-
-```
-fraud-detection/
-│
-├── data/
-│   ├── raw/                    # Données brutes IEEE-CIS (via Kaggle API)
-│   └── processed/              # Features engineered (.parquet)
-│
-├── notebooks/
-│   ├── 01_EDA.ipynb            # Analyse exploratoire
-│   ├── 02_feature_engineering.ipynb  # Feature engineering
-│   ├── 03_modeling.ipynb       # Modélisation et évaluation
-│   └── 04_interpretability.ipynb    # SHAP
-│
-├── src/
-│   ├── data_collection.py      # Téléchargement via Kaggle API
-│   ├── features.py             # Feature engineering
-│   └── train.py                # Entraînement
-│
-├── models/
-│   ├── xgb_fraud_model.joblib  # Modèle XGBoost v2.0
-│   ├── feature_cols.joblib     # Liste des 350 features
-│   └── best_threshold.joblib   # Seuil optimal (0.69)
-│
-├── backend/
-│   ├── main.py                 # API FastAPI
-│   └── schemas.py              # Modèles Pydantic
-│
-├── frontend/
-│   └── src/
-│       ├── App.js
-│       └── components/
-│           ├── TransactionForm.jsx    # Formulaire de saisie
-│           ├── RiskResult.jsx         # Score de risque
-│           ├── ShapFeatures.jsx       # Explication SHAP
-│           ├── TransactionHistory.jsx # Historique SQLite
-│           └── BatchUpload.jsx        # Mode batch CSV
-│
-├── requirements.txt
-└── requirements-dev.txt
-```
-
----
-
-## 🔬 Pipeline 
-
-### 1. Collecte des données
-
-Dataset IEEE-CIS Fraud Detection (Kaggle) — données réelles de Vesta Corporation :
-
-- `train_transaction.csv` — 590 540 transactions, 394 colonnes
-- `train_identity.csv` — 144 233 identités, 41 colonnes
-
-```bash
-python src/data_collection.py
-```
-
-### 2. Analyse exploratoire (EDA)
-
-Insights clés découverts :
-
-- **Déséquilibre extrême** : 3.5% de fraudes (20 663 / 590 540)
-- **ProductCD "C"** : taux de fraude 11.7% — 3x la moyenne
-- **Pic de fraude à 7h du matin** : 10.7% — les fraudeurs opèrent tôt
-- **Transactions avec identité** : 4x plus frauduleuses (7.96% vs 2.10%)
-
-### 3. Feature Engineering — 350 features
-
-| Famille | Features | Exemples |
+| Métrique | Valeur | Lecture simple |
 |---|---|---|
-| **Temporelles** | 4 | heure, jour_semaine, est_matin_pic, est_nuit |
-| **Comportementales** | 3 | log_amt, ProductCD_encoded, has_identity |
-| **NaN indicators** | 7 | addr1_is_null (+9.32% fraude), D2_is_null |
-| **Target encoding** | 5 | R_emaildomain_te (corr: 0.15), DeviceType_te |
-| **Vesta anonymisées** | 270+ | V1-V339, C1-C14, D1-D15, M1-M9 |
+| **ROC-AUC** | **0,90** | Très bonne capacité à distinguer fraude / légitime |
+| **AUC-PR** | **0,52** | Solide sur un problème très déséquilibré (référence hasard : 0,03) |
+| **Rappel** | **0,45** | Part des fraudes détectées |
+| **Précision** | **0,57** | Sur 100 alertes, ~57 sont de vraies fraudes |
 
-**Insight clé — NaN indicators :**
-```
-addr1 manquant → taux fraude 11.78% vs 2.46% quand renseigné (+9.32%)
-```
+> 🎚️ Le **seuil de décision est ajustable** : on peut privilégier la détection (attraper plus de fraudes) ou la précision (lever moins de fausses alertes), selon le coût métier.
 
-**Insight clé — Target encoding :**
-```
-protonmail.com (destinataire) → 95.12% de fraudes
-```
-
-### 4. Modélisation
-
-**Stratégie de gestion du déséquilibre :**
-
-| Stratégie | AUC-PR | F1 |
-|---|---|---|
-| Baseline naïve | 0.034 | 0.000 |
-| XGBoost + scale_pos_weight | **0.528** | **0.458** |
-| XGBoost + SMOTE | 0.498 | 0.430 |
-| LightGBM + Optuna | 0.504 | 0.339 |
-
-> `scale_pos_weight = 27.5` (ratio légitimes/fraudes) — pénalise 27x plus les fraudes manquées.
-
-**Optimisation Optuna (10 trials, TimeSeriesSplit CV) :**
-```
-n_estimators    : 453
-learning_rate   : 0.092
-max_depth       : 9
-subsample       : 0.701
-colsample_bytree: 0.712
-```
-
-**Seuil de décision ajustable :**
-
-| Seuil | Recall | Precision | F1 | Usage |
-|---|---|---|---|---|
-| 0.30 | ~0.80 | ~0.15 | ~0.25 | Détecter max de fraudes |
-| 0.50 | 0.583 | 0.378 | 0.458 | Équilibre |
-| 0.69 | 0.42 | 0.60 | 0.495 | Réduire faux positifs |
-
-### 5. Interprétabilité SHAP
-
-Top features par importance globale :
-
-1. `TransactionAmt` — montants élevés = plus risqué
-2. `C13` — faible historique = suspect
-3. `V70` — score Vesta anonymisé
-4. `R_emaildomain_te` — protonmail destinataire = critique
-5. `card1` / `card2` — identifiant carte
+**Honnêteté des chiffres.** Ces résultats évitent les pièges classiques qui gonflent artificiellement les scores : le seuil de décision et les encodages sont calculés **uniquement sur les données passées**, et la performance finale est mesurée sur des transactions **strictement futures**. Pas de fuite du futur dans le passé.
 
 ---
 
-## 🚀 Installation et lancement
+## 🏗️ Comment ça marche (côté technique)
+
+```
+Données IEEE-CIS  →  Feature engineering  →  XGBoost  →  API FastAPI  →  Interface React
+   (590k tx)          (src/features.py)       + SHAP       (REST)         (FraudGuard)
+```
+
+**Le pipeline en 4 temps :**
+
+1. **Analyse & features** — temporelles (heure, pic de fraude), comportementales, encodage des catégorielles (cartes, domaines email), indicateurs de valeurs manquantes. ~360 features au total.
+2. **Modèle** — XGBoost optimisé par Optuna, déséquilibre géré par pondération des classes (`scale_pos_weight`).
+3. **Explicabilité** — SHAP donne, pour chaque prédiction, les features qui ont poussé vers ou contre la fraude.
+4. **Service** — FastAPI expose le modèle ; React l'affiche.
+
+**Deux choix d'ingénierie dont je suis content :**
+
+- 🧩 **Une seule logique de features partagée** (`src/features.py`) entre les notebooks et l'API. Les transformations (encodages) sont sauvegardées et rejouées à l'identique au service → **prédictions de l'API = prédictions hors-ligne** (vérifié : écart nul).
+- 🔒 **Validation en 3 blocs chronologiques** (entraînement / validation / test) : les hyperparamètres et le seuil se règlent sur la validation, le test ne sert qu'une fois, à la toute fin.
+
+---
+
+## 🚀 Lancer le projet et tester l'API
 
 ### Prérequis
-
 - Python 3.12+
-- Node.js 24+
-- Compte Kaggle (pour télécharger les données)
+- Node.js 18+ (pour l'interface, optionnel)
 
-### Backend
+### 1. Backend — l'API FastAPI
 
 ```bash
-# Créer l'environnement virtuel
+# Cloner puis se placer dans le dossier
+cd fraud-detection
+
+# Créer et activer un environnement virtuel
 python -m venv .venv
-.venv\Scripts\activate  # Windows
-source .venv/bin/activate  # Linux/Mac
+.venv\Scripts\activate          # Windows
+source .venv/bin/activate       # macOS / Linux
 
 # Installer les dépendances
 pip install -r requirements.txt
@@ -171,9 +95,32 @@ cd backend
 uvicorn main:app --reload --port 8000
 ```
 
-API disponible sur : http://localhost:8000/docs
+➡️ **L'API tourne sur http://localhost:8000**
 
-### Frontend
+### 2. Tester l'API
+
+**Le plus simple — la documentation interactive** : ouvre **http://localhost:8000/docs** dans ton navigateur (Swagger UI). Tu peux y essayer chaque endpoint directement, sans rien coder.
+
+**Ou en ligne de commande :**
+
+```bash
+# Vérifier que l'API est en ligne
+curl http://localhost:8000/health
+
+# Analyser une transaction
+curl -X POST http://localhost:8000/predict \
+  -H "Content-Type: application/json" \
+  -d '{"TransactionAmt": 500, "ProductCD": "C", "card1": 9500, "C13": 1, "TransactionDT": 25200}'
+```
+
+| Endpoint | Méthode | Rôle |
+|---|---|---|
+| `/health` | GET | État de l'API |
+| `/predict` | POST | Score d'une transaction + explication SHAP |
+| `/predict/batch` | POST | Analyse d'un fichier CSV (chemin opérationnel) |
+| `/history` | GET / DELETE | Historique des prédictions (SQLite) |
+
+### 3. Frontend — l'interface (optionnel)
 
 ```bash
 cd frontend
@@ -181,85 +128,41 @@ npm install
 npm start
 ```
 
-Interface disponible sur : http://localhost:3000
-
----
-
-## 🔌 API Endpoints
-
-| Méthode | Endpoint | Description |
-|---|---|---|
-| GET | `/` | Santé de l'API |
-| GET | `/health` | Statut + seuil optimal |
-| POST | `/predict` | Prédiction transaction unique |
-| GET | `/history` | Historique des prédictions |
-| DELETE | `/history` | Vider l'historique |
-| POST | `/predict/batch` | Analyse batch CSV |
-
-**Exemple de requête `/predict` :**
-
-```json
-{
-  "TransactionAmt": 500.0,
-  "ProductCD": "C",
-  "card1": 9500,
-  "C13": 1.0,
-  "TransactionDT": 25200,
-  "seuil": 0.5
-}
-```
-
-**Exemple de réponse :**
-
-```json
-{
-  "transaction_id": "e8506349-...",
-  "probabilite_fraude": 0.7234,
-  "est_fraude": true,
-  "niveau_risque": "ÉLEVÉ",
-  "top_features": [
-    {"feature": "R_emaildomain_te", "valeur": 0.95, "impact": 0.64},
-    {"feature": "C13", "valeur": 1.0, "impact": 0.33}
-  ],
-  "seuil_utilise": 0.5
-}
-```
-
----
-
-## 📱 Interface utilisateur
-
-- **Formulaire de transaction** — saisie des caractéristiques avec slider de seuil interactif
-- **Score de risque** — jauge visuelle + niveau FAIBLE/MODÉRÉ/ÉLEVÉ/CRITIQUE
-- **Explication SHAP** — top 5 features qui ont influencé la décision
-- **Historique** — tableau des dernières transactions analysées (SQLite)
-- **Mode batch** — upload CSV + téléchargement des résultats
+➡️ **Interface sur http://localhost:3000** (le backend doit tourner en parallèle).
 
 ---
 
 ## 🛠️ Stack technique
 
-| Composant | Technologie |
+| Domaine | Outils |
 |---|---|
-| Modèle ML | XGBoost 2.0 |
-| Optimisation | Optuna |
-| Interprétabilité | SHAP |
-| Feature engineering | pandas, scikit-learn |
-| Backend API | FastAPI + Uvicorn |
+| Machine learning | XGBoost, Optuna, SHAP, scikit-learn |
+| Données | pandas, NumPy, PyArrow |
+| API | FastAPI, Uvicorn, Pydantic |
 | Base de données | SQLite |
-| Frontend | React 18 |
-| HTTP Client | Axios |
+| Frontend | React 18, Axios |
+
+## 📁 Structure
+
+```
+fraud-detection/
+├── notebooks/        # Analyse, feature engineering, modélisation, SHAP
+├── src/
+│   └── features.py   # Logique de features partagée (entraînement ↔ service)
+├── models/           # Modèle + encodeurs + seuil sauvegardés
+├── backend/          # API FastAPI
+└── frontend/         # Interface React (FraudGuard)
+```
 
 ---
 
-## 📈 Améliorations futures
+## ⚠️ Limites assumées
 
-- [ ] Fine-tuning sur données plus récentes
-- [ ] Déploiement cloud (Railway, Render)
-- [ ] Dashboard analytics avec graphiques temps réel
-- [ ] Authentification JWT sur l'API
-- [ ] Tests unitaires (pytest + Jest)
+- Le **formulaire** de l'interface est une démo : il ne saisit qu'une poignée de champs, alors que le modèle s'appuie surtout sur ~350 features anonymisées du dataset. Pour des scores fidèles, le **chemin opérationnel est l'analyse par lot (CSV)**, qui rejoue toute la feature engineering.
+- Modèle entraîné sur un dataset figé (2019) : un usage réel nécessiterait un ré-entraînement régulier et une surveillance de la dérive.
 
 ---
 
-Dataset : [IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection) — Vesta Corporation
+## 📚 Dataset
+
+[IEEE-CIS Fraud Detection](https://www.kaggle.com/c/ieee-fraud-detection) — données réelles de **Vesta Corporation** (Kaggle).
