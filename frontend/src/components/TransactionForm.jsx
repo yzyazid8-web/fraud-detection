@@ -13,9 +13,7 @@ const TransactionForm = ({ onSubmit, loading }) => {
     seuil: "0.69",
   });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -27,31 +25,20 @@ const TransactionForm = ({ onSubmit, loading }) => {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={styles.form}>
-      <h2 style={styles.title}>🔍 Analyser une transaction</h2>
+    <form onSubmit={handleSubmit} className="card">
+      <h2 className="card-title">Analyser une transaction</h2>
+      <p className="card-sub">Saisis les caractéristiques principales de la transaction.</p>
 
-      <div style={styles.grid}>
-        <div style={styles.field}>
-          <label style={styles.label}>Montant ($) *</label>
-          <input
-            style={styles.input}
-            type="number"
-            name="TransactionAmt"
-            value={form.TransactionAmt}
-            onChange={handleChange}
-            placeholder="ex: 150.00"
-            required
-          />
+      <div className="form-grid">
+        <div className="field">
+          <label className="label">Montant ($) *</label>
+          <input className="input" type="number" name="TransactionAmt"
+            value={form.TransactionAmt} onChange={handleChange} placeholder="ex : 150.00" required />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>Type de produit *</label>
-          <select
-            style={styles.input}
-            name="ProductCD"
-            value={form.ProductCD}
-            onChange={handleChange}
-          >
+        <div className="field">
+          <label className="label">Type de produit *</label>
+          <select className="select" name="ProductCD" value={form.ProductCD} onChange={handleChange}>
             <option value="W">W — Standard</option>
             <option value="R">R — Premium</option>
             <option value="H">H — Service</option>
@@ -60,62 +47,29 @@ const TransactionForm = ({ onSubmit, loading }) => {
           </select>
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>Card1</label>
-          <input
-            style={styles.input}
-            type="number"
-            name="card1"
-            value={form.card1}
-            onChange={handleChange}
-            placeholder="ex: 9500"
-          />
+        <div className="field">
+          <label className="label">Card1</label>
+          <input className="input" type="number" name="card1" value={form.card1} onChange={handleChange} placeholder="ex : 9500" />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>Card2</label>
-          <input
-            style={styles.input}
-            type="number"
-            name="card2"
-            value={form.card2}
-            onChange={handleChange}
-            placeholder="ex: 111"
-          />
+        <div className="field">
+          <label className="label">Card2</label>
+          <input className="input" type="number" name="card2" value={form.card2} onChange={handleChange} placeholder="ex : 111" />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>C1 (compteur)</label>
-          <input
-            style={styles.input}
-            type="number"
-            name="C1"
-            value={form.C1}
-            onChange={handleChange}
-            placeholder="ex: 1"
-          />
+        <div className="field">
+          <label className="label">C1 (compteur)</label>
+          <input className="input" type="number" name="C1" value={form.C1} onChange={handleChange} placeholder="ex : 1" />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>C13 (historique)</label>
-          <input
-            style={styles.input}
-            type="number"
-            name="C13"
-            value={form.C13}
-            onChange={handleChange}
-            placeholder="ex: 1"
-          />
+        <div className="field">
+          <label className="label">C13 (historique)</label>
+          <input className="input" type="number" name="C13" value={form.C13} onChange={handleChange} placeholder="ex : 1" />
         </div>
 
-        <div style={styles.field}>
-          <label style={styles.label}>Heure (TransactionDT)</label>
-          <select
-            style={styles.input}
-            name="TransactionDT"
-            value={form.TransactionDT}
-            onChange={handleChange}
-          >
+        <div className="field">
+          <label className="label">Heure (TransactionDT)</label>
+          <select className="select" name="TransactionDT" value={form.TransactionDT} onChange={handleChange}>
             <option value="3600">1h du matin</option>
             <option value="25200">7h — pic de fraude</option>
             <option value="43200">12h — midi</option>
@@ -125,92 +79,23 @@ const TransactionForm = ({ onSubmit, loading }) => {
         </div>
       </div>
 
-      {/* Slider seuil — pleine largeur en dehors de la grille */}
-      <div style={{ ...styles.field, marginBottom: "20px" }}>
-        <label style={styles.label}>
-          Seuil de décision : {(parseFloat(form.seuil) * 100).toFixed(0)}%
+      <div className="field" style={{ marginBottom: 20 }}>
+        <label className="label">
+          Seuil de décision : <strong>{(parseFloat(form.seuil) * 100).toFixed(0)}%</strong>
         </label>
-        <input
-          style={{ ...styles.input, padding: "4px 12px" }}
-          type="range"
-          name="seuil"
-          min="0.1"
-          max="0.99"
-          step="0.01"
-          value={form.seuil}
-          onChange={handleChange}
-        />
-        <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <span style={{ color: "#a6e3a1", fontSize: "11px" }}>
-            10% — Détecter max
-          </span>
-          <span style={{ color: "#f38ba8", fontSize: "11px" }}>
-            99% — Très strict
-          </span>
+        <input className="range" type="range" name="seuil" min="0.1" max="0.99" step="0.01"
+          value={form.seuil} onChange={handleChange} />
+        <div className="bar-foot">
+          <span className="hint" style={{ color: "var(--green)" }}>10% — détecter max</span>
+          <span className="hint" style={{ color: "var(--red)" }}>99% — très strict</span>
         </div>
       </div>
 
-      <button
-        type="submit"
-        style={loading ? styles.btnDisabled : styles.btn}
-        disabled={loading}
-      >
-        {loading ? "Analyse en cours..." : "🚨 Analyser la transaction"}
+      <button type="submit" className="btn btn-primary btn-block" disabled={loading}>
+        {loading ? "Analyse en cours…" : "Analyser la transaction"}
       </button>
     </form>
   );
-};
-
-const styles = {
-  form: {
-    background: "#1e1e2e",
-    borderRadius: "12px",
-    padding: "24px",
-    marginBottom: "24px",
-  },
-  title: {
-    color: "#cdd6f4",
-    marginBottom: "20px",
-    fontSize: "18px",
-  },
-  grid: {
-    display: "grid",
-    gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-    gap: "16px",
-    marginBottom: "20px",
-  },
-  field: { display: "flex", flexDirection: "column", gap: "6px" },
-  label: { color: "#a6adc8", fontSize: "13px" },
-  input: {
-    background: "#313244",
-    border: "1px solid #45475a",
-    borderRadius: "8px",
-    padding: "8px 12px",
-    color: "#cdd6f4",
-    fontSize: "14px",
-  },
-  btn: {
-    width: "100%",
-    padding: "12px",
-    background: "#f38ba8",
-    border: "none",
-    borderRadius: "8px",
-    color: "#1e1e2e",
-    fontWeight: "bold",
-    fontSize: "15px",
-    cursor: "pointer",
-  },
-  btnDisabled: {
-    width: "100%",
-    padding: "12px",
-    background: "#45475a",
-    border: "none",
-    borderRadius: "8px",
-    color: "#6c7086",
-    fontWeight: "bold",
-    fontSize: "15px",
-    cursor: "not-allowed",
-  },
 };
 
 export default TransactionForm;
