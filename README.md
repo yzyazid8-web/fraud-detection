@@ -27,8 +27,8 @@ Le modèle atteint un **ROC-AUC de 0,90** : sur deux transactions tirées au has
 
 - **Data science de bout en bout** : collecte → analyse → feature engineering → modélisation → évaluation.
 - **Rigueur méthodologique** : validation temporelle, *zéro fuite de données*, métriques honnêtes et défendables.
-- **Développement full-stack** : API REST (FastAPI) + interface React.
-- **Réflexe production** : la même logique de calcul des features est partagée entre l'entraînement et le service, garantissant que *le modèle en production se comporte exactement comme à l'entraînement*.
+- **Application complète, exécutable en local** : API REST (FastAPI) + interface React.
+- **Réflexe production** : la même logique de calcul des features est partagée entre l'entraînement et le service, garantissant que *le modèle servi par l'API se comporte exactement comme à l'entraînement*.
 
 ---
 
@@ -80,6 +80,7 @@ Données IEEE-CIS  →  Feature engineering  →  XGBoost  →  API FastAPI  →
 
 ```bash
 # Cloner puis se placer dans le dossier
+git clone https://github.com/yzyazid8-web/fraud-detection.git
 cd fraud-detection
 
 # Créer et activer un environnement virtuel
@@ -99,7 +100,7 @@ uvicorn main:app --reload --port 8000
 
 ### 2. Tester l'API
 
-**Le plus simple — la documentation interactive** : ouvre **http://localhost:8000/docs** dans ton navigateur (Swagger UI). Tu peux y essayer chaque endpoint directement, sans rien coder.
+**Le plus simple — la documentation interactive** : ouvrir **http://localhost:8000/docs** dans un navigateur (Swagger UI). Chaque endpoint peut y etre essayé directement, sans écrire de code.
 
 **Ou en ligne de commande :**
 
@@ -151,7 +152,8 @@ fraud-detection/
 │   └── features.py   # Logique de features partagée (entraînement ↔ service)
 ├── models/           # Modèle + encodeurs + seuil sauvegardés
 ├── backend/          # API FastAPI
-└── frontend/         # Interface React (FraudGuard)
+├── frontend/         # Interface React (FraudGuard)
+└── tests/            # Tests des features (pytest), lancés par la CI
 ```
 
 ---
